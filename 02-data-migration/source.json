@@ -1,0 +1,578 @@
+{
+  "companies": [
+    {
+      "id": "A1",
+      "name": "Northwind Foods",
+      "domain": " HTTPS://WWW.NORTHWIND-FOODS.TEST/home ",
+      "erp": "SAP",
+      "type": "Prospect",
+      "owner": "REP"
+    },
+    {
+      "id": "A2",
+      "name": "Cedar Vale Logistics",
+      "domain": "cedarvale.test",
+      "erp": "Dynamics",
+      "type": "Prospect",
+      "owner": ""
+    },
+    {
+      "id": "A3",
+      "name": "Halcyon Components",
+      "domain": "halcyon-parts.test",
+      "erp": "Oracle",
+      "type": "",
+      "owner": "REP"
+    },
+    {
+      "id": "A4",
+      "name": "Linden Mill Paper",
+      "domain": "lindenmill.test",
+      "erp": "NetSuite",
+      "type": "Prospect",
+      "owner": "REP"
+    },
+    {
+      "id": "A5",
+      "name": "Blue Oak Consulting",
+      "domain": "blueoak-si.test",
+      "erp": "Workday",
+      "type": "Partner",
+      "owner": "REP"
+    },
+    {
+      "id": "A6",
+      "name": "Northwind Foods Inc.",
+      "domain": "northwind-foods.test",
+      "erp": "SAP",
+      "type": "Prospect",
+      "owner": "REP"
+    },
+    {
+      "id": "A7",
+      "name": "Halcyon Components LLC",
+      "domain": "www.HALCYON-PARTS.test/",
+      "erp": "Oracle",
+      "type": "",
+      "owner": "REP"
+    },
+    {
+      "id": "A8",
+      "name": "Cedar Vale West",
+      "domain": "",
+      "erp": "Dynamics",
+      "type": "Prospect",
+      "owner": ""
+    },
+    {
+      "id": "A9",
+      "name": "River Moss",
+      "domain": "rivermoss.test",
+      "erp": "TBD",
+      "type": "Prospect",
+      "owner": "REP"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "C1",
+      "account": "A1",
+      "firstname": "Maya",
+      "lastname": "Vale",
+      "jobtitle": "Controller",
+      "email": "maya.vale@northwind-foods.test",
+      "owner": ""
+    },
+    {
+      "id": "C2",
+      "account": "A1",
+      "firstname": "Leon",
+      "lastname": "Park",
+      "jobtitle": "ERP Architect",
+      "email": "leon.park@northwind-foods.test",
+      "owner": "REP"
+    },
+    {
+      "id": "C3",
+      "account": "A2",
+      "firstname": "Nora",
+      "lastname": "Ellis",
+      "jobtitle": "VP Operations",
+      "email": "nora.ellis@cedarvale.test",
+      "owner": "REP"
+    },
+    {
+      "id": "C4",
+      "account": "A2",
+      "firstname": "Eli",
+      "lastname": "Tan",
+      "jobtitle": "CIO",
+      "email": "eli.tan@cedarvale.test",
+      "owner": ""
+    },
+    {
+      "id": "C5",
+      "account": "A3",
+      "firstname": "Ava",
+      "lastname": "Moss",
+      "jobtitle": "CFO",
+      "email": "ava.moss@halcyon-parts.test",
+      "owner": "REP"
+    },
+    {
+      "id": "C6",
+      "account": "A3",
+      "firstname": "Jules",
+      "lastname": "Reed",
+      "jobtitle": "IT Director",
+      "email": "jules.reed@halcyon-parts.test",
+      "owner": "REP"
+    },
+    {
+      "id": "C7",
+      "account": "A4",
+      "firstname": "Iris",
+      "lastname": "Chen",
+      "jobtitle": "Finance Director",
+      "email": "iris.chen@lindenmill.test",
+      "owner": ""
+    },
+    {
+      "id": "C8",
+      "account": "A4",
+      "firstname": "Otis",
+      "lastname": "West",
+      "jobtitle": "Head of Procurement",
+      "email": "otis.west@lindenmill.test",
+      "owner": "REP"
+    },
+    {
+      "id": "C9",
+      "account": "A6",
+      "firstname": "Maya",
+      "lastname": "Vale",
+      "jobtitle": "Controller",
+      "email": " MAYA.VALE@northwind-foods.test ",
+      "owner": ""
+    },
+    {
+      "id": "C10",
+      "account": "A7",
+      "firstname": "Ava",
+      "lastname": "Moss",
+      "jobtitle": "CFO",
+      "email": "Ava.Moss@halcyon-parts.test",
+      "owner": "REP"
+    },
+    {
+      "id": "C11",
+      "account": "A3",
+      "firstname": "Rae",
+      "lastname": "Reed",
+      "jobtitle": "IT Director",
+      "email": "sales@halcyon-parts.test",
+      "owner": "REP"
+    },
+    {
+      "id": "C12",
+      "account": "A4",
+      "firstname": "Ben",
+      "lastname": "Chen",
+      "jobtitle": "Finance Director",
+      "email": "",
+      "owner": ""
+    },
+    {
+      "id": "C13",
+      "account": "A8",
+      "firstname": "Ada",
+      "lastname": "Tan",
+      "jobtitle": "CIO",
+      "email": "ada@cedarvale.test",
+      "owner": ""
+    }
+  ],
+  "deals": [
+    {
+      "id": "D1",
+      "key": "ERP-101",
+      "account": "A2",
+      "project": "Warehouse migration",
+      "stage": "Discovery",
+      "erp": "Microsoft Dynamics",
+      "kind": "Migration",
+      "source": "Inbound",
+      "amount": "",
+      "close": "",
+      "description": "Map legacy warehouse tables.",
+      "next": "Schedule a scoping call.",
+      "roles": [
+        [
+          "C3",
+          "Champion"
+        ]
+      ],
+      "owner": "",
+      "criteria": "",
+      "target": "",
+      "technical": "",
+      "loss": ""
+    },
+    {
+      "id": "D2",
+      "key": "ERP-102",
+      "account": "A3",
+      "project": "Supplier master",
+      "stage": "Qualified",
+      "erp": "Oracle",
+      "kind": "Data harmonization",
+      "source": "Event",
+      "amount": "35k",
+      "close": "2027-03-31",
+      "description": "Supplier IDs conflict across sites.",
+      "next": "Review the duplicate vendor extract.",
+      "roles": [
+        [
+          "C6",
+          "Champion"
+        ],
+        [
+          "C5",
+          "Economic buyer"
+        ]
+      ],
+      "owner": "",
+      "criteria": "",
+      "target": "",
+      "technical": "",
+      "loss": ""
+    },
+    {
+      "id": "D3",
+      "key": "ERP-103",
+      "account": "A4",
+      "project": "Order interface",
+      "stage": "Solution validation",
+      "erp": "NetSuite",
+      "kind": "Integration",
+      "source": "Outbound",
+      "amount": "$48,000",
+      "close": "2027-03-12",
+      "description": "Orders require manual re-entry.",
+      "next": "Validate order mappings with finance.",
+      "roles": [
+        [
+          "C7",
+          "Technical evaluator"
+        ],
+        [
+          "C8",
+          "Economic buyer"
+        ]
+      ],
+      "owner": "",
+      "criteria": "",
+      "target": "",
+      "technical": "",
+      "loss": ""
+    },
+    {
+      "id": "D4",
+      "key": "ERP-104",
+      "account": "A6",
+      "project": "Invoice reconciliation",
+      "stage": "POC",
+      "erp": "NetSuite",
+      "kind": "Integration",
+      "source": "Partner",
+      "amount": "75k",
+      "close": "2027-02-26",
+      "description": "A subsidiary reconciles invoices by hand.",
+      "next": "Review exceptions with the controller.",
+      "roles": [
+        [
+          "C9",
+          "Champion"
+        ],
+        [
+          "C2",
+          "Technical evaluator"
+        ],
+        [
+          "A5",
+          "Implementation partner"
+        ]
+      ],
+      "owner": "REP",
+      "criteria": "Match at least 99 of 100 invoice totals. Controller reviews every exception.",
+      "target": "2027-01-15",
+      "technical": "REP",
+      "loss": ""
+    },
+    {
+      "id": "D5",
+      "key": "ERP-105",
+      "account": "A2",
+      "project": "Freight audit",
+      "stage": "Commercial negotiation",
+      "erp": "Dynamics",
+      "kind": "Testing",
+      "source": "Partner",
+      "amount": "$120,000",
+      "close": "2027-01-29",
+      "description": "Carrier invoices fail rate checks.",
+      "next": "Confirm pricing with the CIO.",
+      "roles": [
+        [
+          "C3",
+          "Champion"
+        ],
+        [
+          "C4",
+          "Economic buyer"
+        ],
+        [
+          "A5",
+          "Implementation partner"
+        ]
+      ],
+      "owner": "REP",
+      "criteria": "",
+      "target": "",
+      "technical": "",
+      "loss": ""
+    },
+    {
+      "id": "D6",
+      "key": "ERP-106",
+      "account": "A7",
+      "project": "Plant migration",
+      "stage": "Closed won",
+      "erp": "Oracle",
+      "kind": "Migration",
+      "source": "Outbound",
+      "amount": "90,000",
+      "close": "2026-12-10",
+      "description": "Plant migration agreement signed.",
+      "next": "",
+      "roles": [
+        [
+          "C10",
+          "Economic buyer"
+        ],
+        [
+          "C6",
+          "Technical evaluator"
+        ]
+      ],
+      "owner": "REP",
+      "criteria": "",
+      "target": "",
+      "technical": "",
+      "loss": ""
+    },
+    {
+      "id": "D7",
+      "key": "ERP-107",
+      "account": "A4",
+      "project": "Legacy reports",
+      "stage": "Closed lost",
+      "erp": "NetSuite",
+      "kind": "Code remediation",
+      "source": "Event",
+      "amount": "22k",
+      "close": "2026-12-09",
+      "description": "Retire legacy reporting scripts.",
+      "next": "",
+      "roles": [
+        [
+          "C8",
+          "Economic buyer"
+        ]
+      ],
+      "owner": "REP",
+      "criteria": "",
+      "target": "",
+      "technical": "",
+      "loss": "Budget redirected to warehouse upgrades."
+    },
+    {
+      "id": "D8",
+      "key": "ERP-104",
+      "account": "A1",
+      "project": "Invoice reconciliation",
+      "stage": "POC",
+      "erp": "NetSuite",
+      "kind": "Integration",
+      "source": "Partner",
+      "amount": "$75,000",
+      "close": "2027-02-26",
+      "description": "A subsidiary reconciles invoices by hand.",
+      "next": "Review exceptions with the controller.",
+      "roles": [
+        [
+          "C9",
+          "Champion"
+        ],
+        [
+          "C2",
+          "Technical evaluator"
+        ],
+        [
+          "A5",
+          "Implementation partner"
+        ]
+      ],
+      "owner": "REP",
+      "criteria": "Match at least 99 of 100 invoice totals. Controller reviews every exception.",
+      "target": "2027-01-15",
+      "technical": "REP",
+      "loss": ""
+    },
+    {
+      "id": "D9",
+      "key": "ERP-109",
+      "account": "A6",
+      "project": "Tax mapping",
+      "stage": "POC",
+      "erp": "NetSuite",
+      "kind": "Integration",
+      "source": "Partner",
+      "amount": "75k",
+      "close": "2027-02-26",
+      "description": "A subsidiary reconciles invoices by hand.",
+      "next": "Review exceptions with the controller.",
+      "roles": [
+        [
+          "C9",
+          "Champion"
+        ],
+        [
+          "C2",
+          "Technical evaluator"
+        ],
+        [
+          "A5",
+          "Implementation partner"
+        ]
+      ],
+      "owner": "REP",
+      "criteria": "Match at least 99 of 100 invoice totals. Controller reviews every exception.",
+      "target": "",
+      "technical": "",
+      "loss": ""
+    },
+    {
+      "id": "D10",
+      "key": "ERP-110",
+      "account": "A2",
+      "project": "Customs audit",
+      "stage": "Commercial negotiation",
+      "erp": "Dynamics",
+      "kind": "Testing",
+      "source": "Partner",
+      "amount": "",
+      "close": "2027-01-29",
+      "description": "Carrier invoices fail rate checks.",
+      "next": "Confirm pricing with the CIO.",
+      "roles": [
+        [
+          "C3",
+          "Champion"
+        ],
+        [
+          "C4",
+          "Economic buyer"
+        ],
+        [
+          "A5",
+          "Implementation partner"
+        ]
+      ],
+      "owner": "REP",
+      "criteria": "",
+      "target": "",
+      "technical": "",
+      "loss": ""
+    },
+    {
+      "id": "D11",
+      "key": "ERP-111",
+      "account": "A3",
+      "project": "Item master",
+      "stage": "Qualified",
+      "erp": "Oracle",
+      "kind": "Data harmonization",
+      "source": "Event",
+      "amount": "35k",
+      "close": "2027-03-31",
+      "description": "Supplier IDs conflict across sites.",
+      "next": "",
+      "roles": [
+        [
+          "C6",
+          "Champion"
+        ],
+        [
+          "C5",
+          "Economic buyer"
+        ]
+      ],
+      "owner": "",
+      "criteria": "",
+      "target": "",
+      "technical": "",
+      "loss": ""
+    },
+    {
+      "id": "D12",
+      "key": "ERP-112",
+      "account": "A4",
+      "project": "Archive conversion",
+      "stage": "Closed lost",
+      "erp": "NetSuite",
+      "kind": "Code remediation",
+      "source": "Event",
+      "amount": "22k",
+      "close": "2026-12-09",
+      "description": "Retire legacy reporting scripts.",
+      "next": "",
+      "roles": [
+        [
+          "C8",
+          "Economic buyer"
+        ]
+      ],
+      "owner": "REP",
+      "criteria": "",
+      "target": "",
+      "technical": "",
+      "loss": ""
+    },
+    {
+      "id": "D13",
+      "key": "ERP-113",
+      "account": "A2",
+      "project": "Forecast review",
+      "stage": "Discovery",
+      "erp": "Microsoft Dynamics",
+      "kind": "Migration",
+      "source": "Inbound",
+      "amount": "",
+      "close": "",
+      "description": "Map legacy warehouse tables.",
+      "next": "Schedule a scoping call.",
+      "roles": [
+        [
+          "C13",
+          "Champion"
+        ]
+      ],
+      "owner": "",
+      "criteria": "",
+      "target": "",
+      "technical": "",
+      "loss": ""
+    }
+  ]
+}

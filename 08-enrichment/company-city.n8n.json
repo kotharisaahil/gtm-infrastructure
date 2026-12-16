@@ -1,0 +1,316 @@
+{
+  "name": "Clay | Review and write company city",
+  "active": false,
+  "nodes": [
+    {
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "name": "Run manually",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {},
+      "id": "64944860-e229-5f92-b1e7-4ce806512586"
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "name": "Reviewed Clay row",
+      "position": [
+        230,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Manual copy from the Clay review table. Only this row and city are approved.\nreturn [{json:{\n  \"apply\": false,\n  \"source\": \"Clay • Manufacturer review\",\n  \"reviewed\": \"2026-12-15\",\n  \"table\": \"synthetic-review\",\n  \"companyId\": \"119\",\n  \"domain\": \"westlake.example.com\",\n  \"name\": \"Westlake Corporation\",\n  \"website\": \"https://www.westlake.example.com\",\n  \"country\": \"US\",\n  \"locality\": \"Benton Harbor, Michigan\",\n  \"match\": \"Match · review blanks\",\n  \"decision\": \"Propose · Benton Harbor\"\n}}];"
+      },
+      "id": "c9bcf6a2-9e85-5082-bc25-c615cc02bb41"
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "name": "Check HubSpot portal",
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "url": "https://api.hubapi.com/account-info/v3/details",
+        "method": "GET",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "db77de5f-ca04-58b4-93a3-f6f66784d54c"
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "name": "Check domain uniqueness",
+      "position": [
+        690,
+        0
+      ],
+      "parameters": {
+        "url": "https://api.hubapi.com/crm/v3/objects/companies?limit=100&properties=domain,website,hs_additional_domains,city",
+        "method": "GET",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "96798608-5434-50f5-aaa8-aa632aca520f"
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "name": "Read current company",
+      "position": [
+        920,
+        0
+      ],
+      "parameters": {
+        "url": "https://api.hubapi.com/crm/v3/objects/companies/119?properties=name,domain,city,website,hubspot_owner_id,verified_routing_domain,primary_erp,industry,numberofemployees,country",
+        "method": "GET",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "5cf1d43f-cd7f-548f-8345-48c24ada47eb"
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "name": "Decide city update",
+      "position": [
+        1150,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const p = $('Reviewed Clay row').first().json;\nconst portal = $('Check HubSpot portal').first().json;\nconst list = $('Check domain uniqueness').first().json;\nconst current = $input.first().json;\nconst id = '119', domain = 'westlake.example.com', approved = 'Benton Harbor';\nconst host = v => String(v ?? '').toLowerCase().trim().replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split(/[/?#]/)[0];\nconst prop = current.properties || {};\nconst before = prop.city ?? null;\nconst city = (p.locality || '').split(',')[0].trim();\nconst result = (status, reason) => [{ json: {\n            status, reason, companyId: id, domain, field: 'city', before, proposedCity: city, source: p.source, reviewed: p.reviewed, checkedAt: new Date().toISOString(), writes: 0\n        } }];\nif (String(portal.portalId) !== 'DEMO_PORTAL')\n    return result('HOLD', 'Unexpected HubSpot account');\nif (p.companyId !== id || p.domain !== domain || host(p.website) !== domain || p.name !== 'Westlake Corporation' || p.match !== 'Match · review blanks' || p.country !== 'US' || p.locality !== 'Benton Harbor, Michigan' || city !== approved || p.decision !== 'Propose · ' + approved)\n    return result('HOLD', 'Clay proposal differs from the reviewed row');\nif (list.paging?.next || !Array.isArray(list.results))\n    return result('HOLD', 'Company list incomplete');\nconst matches = list.results.filter(c => [c.properties?.domain, c.properties?.website, ...String(c.properties?.hs_additional_domains ?? '').split(';')].some(v => host(v) === domain));\nif (matches.length !== 1 || String(matches[0].id) !== id)\n    return result('HOLD', 'Missing, duplicate or different company');\nif (String(current.id) !== id || current.archived !== false || prop.name !== '[QA] ' + p.name || host(prop.domain) !== domain || host(matches[0].properties.domain) !== domain)\n    return result('HOLD', 'Target identity changed');\nif (!Object.hasOwn(prop, 'city'))\n    return result('HOLD', 'City property absent from response');\nif (before !== null && before !== '')\n    return result('SKIP', before === approved ? 'Already matches' : 'Preserve existing city');\nif (matches[0].properties.city)\n    return result('HOLD', 'City changed between reads');\nif (p.apply !== true)\n    return result('PREVIEW', 'Verified blank. No write in preview.');\nreturn result('WRITE', 'Approved city on verified blank');\n"
+      },
+      "id": "98834ff6-f090-5e76-ac79-228010a794de"
+    },
+    {
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "name": "Approved blank only",
+      "position": [
+        1380,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.status }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "WRITE",
+              "id": "cd2abfa1-ebab-5934-9af2-04556e38ce24"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6eb98e98-f5cd-5c46-be3e-8eb5d50e4eda"
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "name": "Write city only",
+      "position": [
+        1610,
+        -120
+      ],
+      "parameters": {
+        "url": "https://api.hubapi.com/crm/v3/objects/companies/119",
+        "method": "PATCH",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ properties: { city: $json.proposedCity } }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "356e6e92-19da-532c-861e-d6698044b842"
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "name": "Read saved company",
+      "position": [
+        1840,
+        -120
+      ],
+      "parameters": {
+        "url": "https://api.hubapi.com/crm/v3/objects/companies/119?properties=name,domain,city,website,hubspot_owner_id,verified_routing_domain,primary_erp,industry,numberofemployees,country",
+        "method": "GET",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "e0f36f65-f971-5f62-a18c-74dbe6cd845b"
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "name": "Verify saved city",
+      "position": [
+        2070,
+        -120
+      ],
+      "parameters": {
+        "jsCode": "const prior = $('Decide city update').first().json;\nconst patch = $('Write city only').first().json;\nconst after = $input.first().json;\nconst before = $('Read current company').first().json;\nif (prior.status !== 'WRITE' || String(patch.id) !== prior.companyId || String(after.id) !== prior.companyId || after.properties.city !== prior.proposedCity)\n    throw Error('Unable to confirm update. Inspect the record before retrying.');\nconst changed = ['name', 'domain', 'website', 'hubspot_owner_id', 'verified_routing_domain', 'primary_erp', 'industry', 'numberofemployees', 'country'].filter(k => (before.properties[k] ?? null) !== (after.properties[k] ?? null));\nif (changed.length)\n    throw Error('Check protected fields: ' + changed.join(', '));\nreturn [{ json: {\n            ...prior, status: 'VERIFIED', reason: 'City verified by a fresh HubSpot read', after: after.properties.city, protectedFieldsChecked: 9, writes: 1, verifiedAt: new Date().toISOString()\n        } }];\n"
+      },
+      "id": "32bffe7a-81aa-5b09-a697-0b8aea30ea5a"
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "name": "No changes",
+      "position": [
+        1610,
+        170
+      ],
+      "parameters": {
+        "jsCode": "return $input.all();\n"
+      },
+      "id": "1baee7db-e073-540e-b23e-72a6d80afd8d"
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Reviewed Clay row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reviewed Clay row": {
+      "main": [
+        [
+          {
+            "node": "Check HubSpot portal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check HubSpot portal": {
+      "main": [
+        [
+          {
+            "node": "Check domain uniqueness",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check domain uniqueness": {
+      "main": [
+        [
+          {
+            "node": "Read current company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read current company": {
+      "main": [
+        [
+          {
+            "node": "Decide city update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide city update": {
+      "main": [
+        [
+          {
+            "node": "Approved blank only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved blank only": {
+      "main": [
+        [
+          {
+            "node": "Write city only",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write city only": {
+      "main": [
+        [
+          {
+            "node": "Read saved company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read saved company": {
+      "main": [
+        [
+          {
+            "node": "Verify saved city",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Detroit",
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  }
+}

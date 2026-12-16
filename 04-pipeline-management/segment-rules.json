@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Enterprise | No scheduled follow-up",
+    "object": "0-3",
+    "type": "DYNAMIC",
+    "filter": "dealstage IN ('904', '903', '902', '901', '905') AND notes_next_activity_date IS NULL AND ASSOCIATION(object = '0-27', association = 215, match = 'ALL_INCLUDE_EMPTY') { (hs_task_status NOT IN ('IN_PROGRESS', 'NOT_STARTED', 'WAITING', 'DEFERRED') OR hs_task_status IS NULL) }"
+  },
+  {
+    "name": "Enterprise | Overdue deal tasks",
+    "object": "0-3",
+    "type": "DYNAMIC",
+    "filter": "dealstage IN ('904', '903', '902', '901', '905') AND ASSOCIATION(object = '0-27', association = 215) { hs_task_status IN ('IN_PROGRESS', 'NOT_STARTED', 'WAITING', 'DEFERRED') AND hs_task_is_overdue = 'true' }"
+  },
+  {
+    "name": "Enterprise | Stale buyer contact",
+    "object": "0-3",
+    "type": "DYNAMIC",
+    "filter": "(dealstage IN ('903', '902', '901') AND notes_last_contacted < TODAY() - 14 DAYS) OR (dealstage IN ('903', '902', '901') AND notes_last_contacted IS NULL AND createdate < TODAY() - 14 DAYS) OR (dealstage IN ('904', '905') AND notes_last_contacted < TODAY() - 7 DAYS) OR (dealstage IN ('904', '905') AND notes_last_contacted IS NULL AND createdate < TODAY() - 7 DAYS)"
+  },
+  {
+    "name": "Enterprise | Close dates to review",
+    "object": "0-3",
+    "type": "DYNAMIC",
+    "filter": "(dealstage IN ('904', '903', '902', '901', '905') AND closedate < TODAY()) OR (dealstage IN ('904', '903', '902', '905') AND closedate IS NULL)"
+  },
+  {
+    "name": "Enterprise | Missing deal details",
+    "object": "0-3",
+    "type": "DYNAMIC",
+    "filter": "(dealstage IN ('904', '903', '902', '901', '905') AND hs_next_step IS NULL) OR (dealstage IN ('904', '903', '902', '901', '905') AND hubspot_owner_id IS NULL) OR (dealstage IN ('904', '903', '902', '905') AND amount IS NULL) OR (dealstage IN ('904', '903', '902', '905') AND description IS NULL) OR (dealstage IN ('904', '903', '905') AND erp_in_scope IS NULL) OR (dealstage IN ('904', '903', '905') AND erp_project_type IS NULL) OR (dealstage IN ('904') AND erp_poc_target_date IS NULL) OR (dealstage IN ('904') AND erp_technical_owner IS NULL) OR (dealstage IN ('904') AND erp_poc_success_criteria IS NULL)"
+  }
+]

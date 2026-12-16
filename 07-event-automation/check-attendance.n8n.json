@@ -1,0 +1,302 @@
+{
+  "name": "ERP Forum | Verify attendance (read only)",
+  "active": false,
+  "nodes": [
+    {
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "name": "Run manually",
+      "position": [
+        -1056,
+        16
+      ],
+      "parameters": {},
+      "id": "57a9d965-3f29-5a14-b4d9-ff81587ba308"
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "name": "Event settings",
+      "position": [
+        -832,
+        16
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{\n  \"apply\": false,\n  \"portal\": \"DEMO_PORTAL\",\n  \"sheetId\": \"DEMO_SHEET_PREVIEW\",\n  \"listId\": \"501\",\n  \"listName\": \"ERP Forum demo | Attendance\",\n  \"headers\": [\n    \"Row ID\",\n    \"First name\",\n    \"Last name\",\n    \"Email\",\n    \"Company\",\n    \"Job title\",\n    \"Attendance\"\n  ],\n  \"approved\": [\n    {\n      \"email\": \"avery.quinn@lindenmill.example.com\",\n      \"id\": \"224\",\n      \"companyId\": \"104\",\n      \"properties\": {\n        \"firstname\": \"Avery\",\n        \"lastname\": \"Quinn\",\n        \"email\": \"avery.quinn@lindenmill.example.com\",\n        \"jobtitle\": \"Finance Systems Manager\",\n        \"lifecyclestage\": \"lead\"\n      }\n    },\n    {\n      \"email\": \"robin.lake@northwind.example.com\",\n      \"id\": \"220\",\n      \"companyId\": \"101\"\n    },\n    {\n      \"email\": \"taylor.reed@cedarvale.example.com\",\n      \"id\": \"221\",\n      \"companyId\": \"102\"\n    },\n    {\n      \"email\": \"casey.hill@halcyon.example.com\",\n      \"id\": \"222\",\n      \"companyId\": \"103\"\n    },\n    {\n      \"email\": \"ellis.stone.blueoak@example.com\",\n      \"id\": \"223\",\n      \"companyId\": \"105\"\n    }\n  ]\n}}];"
+      },
+      "id": "061f5650-3aa4-5401-85e9-b8feb4cb7e75"
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "name": "Read portal",
+      "position": [
+        -592,
+        16
+      ],
+      "parameters": {
+        "url": "https://api.hubapi.com/account-info/v3/details",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "method": "GET"
+      },
+      "id": "7fa87914-200d-5782-b1c6-acb519f405fe"
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "name": "Read segment",
+      "position": [
+        -368,
+        16
+      ],
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v3/lists/{{ $('Event settings').first().json.listId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "method": "GET"
+      },
+      "id": "5dd9a640-21b6-55d6-bcd0-40aa06e215a6"
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "name": "Validate destination",
+      "position": [
+        -128,
+        16
+      ],
+      "parameters": {
+        "jsCode": "const read = name => $(name).first().json;\nconst cfg = read('Event settings');\nconst list = read('Read segment').list;\nif (String(read('Read portal').portalId) !== cfg.portal || String(list.listId) !== cfg.listId || list.objectTypeId !== '0-1' || list.processingType !== 'MANUAL' || list.name !== cfg.listName)\n    throw Error('Check portal, segment name, type and ID');\nreturn [{ json: { verified: true } }];\n"
+      },
+      "id": "62d37b66-f2f6-5ca9-9b90-61cf622f0033"
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "name": "Read scans",
+      "position": [
+        96,
+        16
+      ],
+      "parameters": {
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $('Event settings').first().json.sheetId }}/values/Attendees!B5:H?valueRenderOption=FORMULA",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {
+          "timeout": 30000
+        },
+        "method": "GET"
+      },
+      "id": "6eb31932-fee8-5eaa-9964-da3dfe9d37d5"
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "name": "Read companies",
+      "position": [
+        320,
+        16
+      ],
+      "parameters": {
+        "url": "https://api.hubapi.com/crm/v3/objects/companies?limit=100&properties=name,verified_routing_domain,hs_num_open_deals,type,lifecyclestage",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "method": "GET"
+      },
+      "id": "b28ba7b5-03c1-5a52-a32d-bd7422670766"
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "name": "Read contacts",
+      "position": [
+        560,
+        16
+      ],
+      "parameters": {
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts?limit=100&properties=email,firstname,lastname,hs_additional_emails,associatedcompanyid&associations=companies",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "method": "GET"
+      },
+      "id": "282a7569-7487-564e-afbc-60bb3635835a"
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "name": "Read attendance",
+      "position": [
+        784,
+        16
+      ],
+      "parameters": {
+        "url": "=https://api.hubapi.com/crm/v3/lists/{{ $('Event settings').first().json.listId }}/memberships?limit=100",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "method": "GET"
+      },
+      "id": "28c633b6-b070-51cd-9e19-90c2b09f42fe"
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "name": "Plan",
+      "position": [
+        1008,
+        16
+      ],
+      "parameters": {
+        "jsCode": "// Pure planning function shared by the CLI and the n8n Code node.\n// One event per workbook. Treat all IDs as text. Never update existing properties.\n\nfunction plan({ rows, contacts, companies, members }) {\n    const clean = x => String(x ?? '').normalize('NFC').trim().replace(/\\s+/g, ' ');\n    const lower = x => clean(x).toLowerCase();\n    const company = x => lower(x).replace(/^\\[test\\]\\s*/, '');\n    const person = x => clean(x).replace(/\\b[A-Z]{2,}\\b/g, w => w[0] + w.slice(1).toLowerCase());\n    const byId = new Map(companies.map(({ id, properties: p }) => [String(id), p]));\n    const emails = new Map(), domains = new Map(), attended = new Set(members.map(String));\n    function add(map, k, val) {\n        if (!k)\n            return;\n        if (!map.has(k))\n            map.set(k, []);\n        map.get(k).push(val);\n    }\n    for (const c of contacts) {\n        const p = c.properties;\n        for (const e of new Set([p.email, ...(p.hs_additional_emails || '').split(';')].map(lower)))\n            add(emails, e, c);\n    }\n    for (const [id, c] of byId)\n        add(domains, lower(c.verified_routing_domain), id);\n    function route(p) {\n        if (p.type === 'PARTNER')\n            return 'Partner';\n        if (p.lifecyclestage === 'customer')\n            return 'Customer';\n        if (+p.hs_num_open_deals > 1)\n            return 'Multiple deals';\n        if (+p.hs_num_open_deals === 1)\n            return 'Open deal';\n        return 'Account';\n    }\n    const ids = new Set(), groups = new Map();\n    const data = rows.filter(r => r.some(clean)).map(r => {\n        const [key, first, last, email, org, title, status] = Array.from({ length: 7 }, (_, i) => clean(r[i]));\n        if (!/^[A-Za-z0-9_-]{1,40}$/.test(key) || ids.has(key))\n            throw Error('Missing or repeated input ID. Fix the source before running.');\n        ids.add(key);\n        const item = {\n            key, email: lower(email), first: person(first), last: person(last), org, title, status\n        };\n        if (status === 'Attended')\n            add(groups, item.email, item);\n        return item;\n    });\n    if (data.length > 200)\n        throw Error('Batch exceeds 200 rows. Split the input.');\n    return data.map(a => {\n        const { key, first, last, email, org, title, status } = a;\n        const out = {\n            key, email, account: '', route: '', id: '', companyId: '', action: 'Review', reason: ''\n        };\n        const finish = (action, reason) => ({ ...out, action, reason });\n        const hold = reason => finish('Review', reason);\n        if (status === 'Registered' || status === 'No show')\n            return finish('Skipped', 'Attendance unconfirmed');\n        if (status !== 'Attended')\n            return hold('Confirm attendance status');\n        if ([first, last, email, org, title].some(x => /^[=+@-]/.test(x) || x.length > 150))\n            return hold('Check unsafe or oversized input');\n        if (!/^[a-z0-9][a-z0-9._%+-]*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,63}$/.test(email) || email.includes('..') || email.includes('.@'))\n            return hold('Correct the email address');\n        if (!first || !last || !org)\n            return hold('Supply name and company');\n        const same = groups.get(email);\n        if (same.some(b => lower(b.first) !== lower(first) || lower(b.last) !== lower(last) || company(b.org) !== company(org) || lower(b.title) !== lower(title)))\n            return hold('Conflicting rows for this email');\n        if (same[0] !== a)\n            return finish('Duplicate', 'Already listed on ' + same[0].key);\n        const matches = emails.get(email) || [], ids = domains.get(email.split('@')[1]) || [];\n        if (matches.length > 1 || ids.length > 1)\n            return hold('Ambiguous CRM match');\n        const contact = matches[0], p = contact?.properties;\n        if (p && (lower(p.firstname) !== lower(first) || lower(p.lastname) !== lower(last)))\n            return hold('Check existing contact name');\n        const cid = String(p?.associatedcompanyid || '');\n        if (contact && !cid)\n            return hold('Verify existing company link');\n        if (cid && ids.length && cid !== ids[0])\n            return hold('Domain conflicts with CRM link');\n        const companyId = cid || ids[0], account = byId.get(companyId);\n        if (!account)\n            return hold('Verify account and email domain');\n        if (company(account.name) !== company(org))\n            return hold('Resolve company mismatch');\n        out.companyId = companyId;\n        out.account = clean(account.name).replace(/^\\[TEST\\] /, '');\n        out.route = route(account);\n        if (contact) {\n            out.id = String(contact.id);\n            if (attended.has(out.id))\n                return finish('Recorded', 'Already in the event segment');\n            return finish('Existing', 'Add attendance only');\n        }\n        if (account.type === 'PARTNER')\n            return hold('Verify new partner manually');\n        return { ...finish('New', 'Create Lead and add attendance'), properties: {\n                firstname: first, lastname: last, email, ...(title ? { jobtitle: title } : {}), lifecyclestage: 'lead'\n            } };\n    });\n}\n\nfunction resultRows(items) {\n    return items.map(x => [x.key, x.email, x.action, x.account, x.route, x.reason, x.id]);\n}\nconst read = name => $(name).first().json;\nconst cfg = read('Event settings');\nconst list = read('Read segment').list;\nif (String(read('Read portal').portalId) !== cfg.portal || String(list.listId) !== cfg.listId || list.objectTypeId !== '0-1' || list.processingType !== 'MANUAL' || list.name !== cfg.listName)\n    throw Error('Check portal, segment name, type and ID');\nconst [head, ...rows] = read('Read scans').values;\nif (JSON.stringify(head) !== JSON.stringify(cfg.headers) || rows.length > 200)\n    throw Error('Check header or source range');\n\nfunction full(name) {\n    const page = read(name);\n    if (!Array.isArray(page.results) || page.paging?.next)\n        throw Error('Incomplete CRM snapshot at ' + name);\n    return page.results;\n}\nconst contacts = full('Read contacts').map(c => {\n    const assoc = c.associations?.companies, ids = [...new Set((assoc?.results || []).map(x => String(x.id)))];\n    const properties = { ...c.properties };\n    if (!properties.associatedcompanyid && ids.length === 1 && !assoc?.paging?.next)\n        properties.associatedcompanyid = ids[0];\n    return { id: c.id, properties };\n});\nconst members = full('Read attendance').map(m => String(m.recordId));\nif (members.some(id => !/^\\d+$/.test(id)))\n    throw Error('Unexpected membership response');\nconst items = plan({\n    rows, contacts, companies: full('Read companies'), members\n});\nconst eligible = items.filter(x => ['Existing', 'New', 'Recorded'].includes(x.action));\nconst creates = items.filter(x => x.action === 'New');\nconst changes = eligible.filter(x => x.action !== 'Recorded');\nconst allowed = eligible.every(x => cfg.approved.some(a => a.email === x.email && a.companyId === x.companyId && (x.action === 'New' ? a.id === '' && JSON.stringify(x.properties) === JSON.stringify(a.properties) : x.id === a.id)));\nif (cfg.apply === true && (!allowed || creates.length > 1))\n    throw Error('Run preview and check the approval list. No writes allowed.');\nreturn [{ json: {\n            items, rows, allowed, create: creates[0]?.properties || null, add: changes.map(x => x.id).filter(Boolean), apply: cfg.apply === true, hasChanges: changes.length > 0\n        } }];\n"
+      },
+      "id": "9e89a713-5715-505d-848b-80eb35219341"
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "name": "Check five attendees",
+      "position": [
+        1248,
+        16
+      ],
+      "parameters": {
+        "jsCode": "const p = $input.first().json;\nconst cfg = $('Event settings').first().json;\nconst ids = $('Read attendance').first().json.results.map(m => String(m.recordId));\nconst recorded = p.items.filter(x => x.action === 'Recorded');\nconst check = cfg.approved.every(a => ids.includes(a.id) && recorded.some(x => x.id === a.id && x.email === a.email && x.companyId === a.companyId));\nconst counts = {};\nfor (const x of p.items)\n    counts[x.action] = (counts[x.action] || 0) + 1;\nconst pass = check && p.allowed && !p.hasChanges && ids.length === 5 && p.items.length === 11 && counts.Recorded === 5 && counts.Duplicate === 2 && counts.Review === 3 && counts.Skipped === 1;\nreturn [{ json: {\n            result: pass ? 'Verified' : 'Review differences', rows: p.items.length, counts, exactMatch: check && ids.length === 5, members: ids.length, proposedNewContacts: p.create ? 1 : 0, proposedMemberships: p.add.length + (p.create ? 1 : 0), exceptions: p.items.filter(x => x.action === 'Review').map(x => ({ row: x.key, reason: x.reason })), writes: 0\n        } }];\n"
+      },
+      "id": "d24eb97c-336f-5864-be2f-6b19833a0b56"
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Event settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event settings": {
+      "main": [
+        [
+          {
+            "node": "Read portal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read portal": {
+      "main": [
+        [
+          {
+            "node": "Read segment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read segment": {
+      "main": [
+        [
+          {
+            "node": "Validate destination",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate destination": {
+      "main": [
+        [
+          {
+            "node": "Read scans",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read scans": {
+      "main": [
+        [
+          {
+            "node": "Read companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read companies": {
+      "main": [
+        [
+          {
+            "node": "Read contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read contacts": {
+      "main": [
+        [
+          {
+            "node": "Read attendance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read attendance": {
+      "main": [
+        [
+          {
+            "node": "Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "node": "Check five attendees",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Detroit",
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  }
+}

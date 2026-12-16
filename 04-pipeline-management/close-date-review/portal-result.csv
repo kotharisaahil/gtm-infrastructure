@@ -1,0 +1,5 @@
+record_id,latest_history_close_date,pushes,pull_ins,pushed_days,pulled_in_days,flagged
+304,2027-02-26,0,0,0,0,False
+305,2027-01-29,0,0,0,0,False
+303,2027-03-12,0,0,0,0,False
+302,2027-03-31,0,0,0,0,False

@@ -1,0 +1,40 @@
+{
+  "Account review": {
+    "company": "string",
+    "domain": "string",
+    "erpContext": "string",
+    "evidence": "string",
+    "hubspot": "string",
+    "nextStep": "string",
+    "otherSources": "string",
+    "reason": "string",
+    "recheckBy": "string",
+    "review": "string",
+    "source": "string"
+  },
+  "Clay job inbox": {
+    "company": "string",
+    "context": "string",
+    "decision": "string",
+    "domain": "string",
+    "jobUrl": "string",
+    "location": "string",
+    "observation": "string",
+    "postedOn": "string",
+    "reviewedOn": "string",
+    "role": "string",
+    "source": "string",
+    "system": "string",
+    "workstream": "string"
+  },
+  "Source register": {
+    "context": "string",
+    "domain": "string",
+    "observation": "string",
+    "publicationMonth": "string",
+    "reviewedOn": "string",
+    "source": "string",
+    "system": "string",
+    "workstream": "string"
+  }
+}

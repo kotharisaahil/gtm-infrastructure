@@ -1,0 +1,36 @@
+Source ID,Decision,Canonical ID,Reason
+A1,Ready,A1,Validated
+A2,Ready,A2,Owner assigned by test routing
+A3,Ready,A3,Validated
+A4,Ready,A4,Validated
+A5,Ready,A5,Validated
+A6,Duplicate,A1,Same normalized values and relationships
+A7,Duplicate,A3,Same normalized values and relationships
+A8,Hold,,Missing domain
+A9,Hold,,Unmapped value TBD
+C1,Ready,C1,Owner assigned by test routing
+C2,Ready,C2,Validated
+C3,Ready,C3,Validated
+C4,Ready,C4,Owner assigned by test routing
+C5,Ready,C5,Validated
+C6,Ready,C6,Validated
+C7,Ready,C7,Owner assigned by test routing
+C8,Ready,C8,Validated
+C9,Duplicate,C1,Same normalized values and relationships
+C10,Duplicate,C5,Same normalized values and relationships
+C11,Hold,,Missing or shared email
+C12,Hold,,Missing or shared email
+C13,Hold,,Unresolved association A8
+D1,Ready,D1,Owner assigned by test routing
+D2,Ready,D2,Owner assigned by test routing
+D3,Ready,D3,Owner assigned by test routing
+D4,Ready,D4,Validated
+D5,Ready,D5,Validated
+D6,Ready,D6,Validated
+D7,Ready,D7,Validated
+D8,Duplicate,D4,Same normalized values and relationships
+D9,Hold,,"Incomplete POC criteria, date or technical owner"
+D10,Hold,,Missing amount or close date
+D11,Hold,,Missing description or next step
+D12,Hold,,Missing loss reason
+D13,Hold,,Unresolved association C13

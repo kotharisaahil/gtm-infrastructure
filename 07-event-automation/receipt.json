@@ -1,0 +1,158 @@
+{
+  "date": "2026-12-15",
+  "confirmed": [
+    "220",
+    "221",
+    "222",
+    "223",
+    "224",
+    "225"
+  ],
+  "results": [
+    [
+      "Row ID",
+      "Normalized email",
+      "Decision",
+      "Account",
+      "Account context",
+      "Reason",
+      "Contact ID"
+    ],
+    [
+      "E01",
+      "avery.quinn@lindenmill.example.com",
+      "Existing",
+      "Linden Mill Paper",
+      "Open deal",
+      "Membership verified",
+      "224"
+    ],
+    [
+      "E02",
+      "robin.lake@northwind.example.com",
+      "Existing",
+      "Northwind Foods",
+      "Open deal",
+      "Membership verified",
+      "220"
+    ],
+    [
+      "E03",
+      "taylor.reed@cedarvale.example.com",
+      "Existing",
+      "Cedar Vale Logistics",
+      "Multiple deals",
+      "Membership verified",
+      "221"
+    ],
+    [
+      "E04",
+      "casey.hill@halcyon.example.com",
+      "Existing",
+      "Halcyon Components",
+      "Customer",
+      "Membership verified",
+      "222"
+    ],
+    [
+      "E05",
+      "ellis.stone.blueoak@example.com",
+      "Existing",
+      "Blue Oak Consulting",
+      "Partner",
+      "Membership verified",
+      "223"
+    ],
+    [
+      "E06",
+      "avery.quinn@lindenmill.example.com",
+      "Duplicate",
+      "",
+      "",
+      "Already listed on E01"
+    ],
+    [
+      "E07",
+      "robin.lake@northwind.example.com",
+      "Duplicate",
+      "",
+      "",
+      "Already listed on E02"
+    ],
+    [
+      "E08",
+      "jesse.rowe@unverified.example.com",
+      "Review",
+      "",
+      "",
+      "Verify account and email domain"
+    ],
+    [
+      "E09",
+      "drew.vale@northwind.example.com",
+      "Review",
+      "",
+      "",
+      "Resolve company mismatch"
+    ],
+    [
+      "E10",
+      "sam.field.example.com",
+      "Review",
+      "",
+      "",
+      "Correct the email address"
+    ],
+    [
+      "E11",
+      "morgan.lake@halcyon.example.com",
+      "Skipped",
+      "",
+      "",
+      "Attendance unconfirmed"
+    ],
+    [
+      "E12",
+      "jamie.brooks@northwind.example.com",
+      "New",
+      "Northwind Foods",
+      "Open deal",
+      "Membership verified",
+      "225"
+    ]
+  ],
+  "newId": "225",
+  "company": "101",
+  "replay": {
+    "mode": "Already recorded",
+    "rows": 12,
+    "counts": {
+      "Recorded": 6,
+      "Duplicate": 2,
+      "Review": 3,
+      "Skipped": 1
+    },
+    "allowed": true,
+    "proposedLead": null,
+    "membershipIds": [],
+    "membersToAdd": 0,
+    "writes": 0
+  },
+  "tasksForJamie": 1,
+  "existingFieldsUnchanged": true,
+  "before": [
+    17,
+    17,
+    7
+  ],
+  "after": [
+    18,
+    18,
+    7
+  ],
+  "countOrder": [
+    "contacts",
+    "tasks",
+    "deals"
+  ]
+}

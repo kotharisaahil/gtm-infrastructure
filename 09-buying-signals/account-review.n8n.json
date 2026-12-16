@@ -1,0 +1,432 @@
+{
+  "name": "ERP | Review migration evidence",
+  "active": false,
+  "nodes": [
+    {
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "name": "Review manually",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {},
+      "id": "2fbc38f5-18bf-5794-949d-fec7999f3f0e"
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "name": "Verify test portal",
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "url": "https://api.hubapi.com/account-info/v3/details",
+        "method": "GET",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "bf4945f6-44e1-5fee-9189-3a07d4a083f2"
+    },
+    {
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "name": "Read HubSpot companies",
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "url": "https://api.hubapi.com/crm/v3/objects/companies?limit=100&properties=domain,website,hs_additional_domains,name",
+        "method": "GET",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "76c1a39c-d63c-5dd3-9de6-873e53475afa"
+    },
+    {
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "name": "Read evidence",
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SOURCE_REGISTER"
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true,
+      "id": "aa833d27-edce-5994-ace5-5470cb70742d"
+    },
+    {
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "name": "Read prior decisions",
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ACCOUNT_REVIEW"
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true,
+      "id": "abad5a35-22b6-5897-8541-fe2a4afc5870",
+      "executeOnce": true
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "name": "Assess ERP evidence",
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const today = $now.setZone('America/Detroit').toISODate();\nconst portal = $('Verify test portal').first().json;\nconst crm = $('Read HubSpot companies').first().json;\nif (String(portal.portalId) !== 'DEMO_PORTAL' || !Array.isArray(crm.results) || crm.paging?.next)\n    throw Error('Wrong portal or incomplete company list. Do not use earlier results.');\nconst sources = $('Read evidence').all().map(x => x.json).filter(x => x.id);\nconst existing = $input.all().map(x => x.json).filter(x => x.id);\nconst accounts = { 'oakline.example.com': 'Oakline', 'ridge.example.com': 'Ridge', 'westlake.example.com': 'Westlake' };\nconst host = s => String(s || '').trim().toLowerCase().replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split(/[/?#]/)[0];\nconst day = d => Date.parse(d + 'T00:00:00Z') / 86400000;\nconst iso = n => new Date(n * 86400000).toISOString().slice(0, 10);\nconst validDate = s => /^\\d{4}-\\d\\d-\\d\\d$/.test(s) && Number.isFinite(day(s)) && iso(day(s)) === s;\nconst reviewDay = day(today);\n\nfunction assess(r) {\n    const h = host(r.source), d = r.domain;\n    const official = h === d || h.endsWith(\".\" + d);\n    const partner = h === 'partner.example.com' && (d === 'ridge.example.com' || d === 'westlake.example.com');\n    const checked = day(r.reviewedOn);\n    const start = (r.publicationMonth || '') + '-01';\n    const dateOK = validDate(start) && day(start) <= checked;\n    const fresh = day(start) + 90;\n    const expiry = Math.min(checked + 30, dateOK && r.context === 'Deployment duty' ? fresh : Infinity);\n    const reason = (rank, review, why, action) => ({\n        ...r, rank, review, why, action, recheckBy: iso(checked + 30)\n    });\n    if (!validDate(r.reviewedOn) || checked > reviewDay || !/^https:\\/\\/[a-zA-Z0-9.-]+\\/[^\\\\\\s]+$/.test(r.source) || !(official || partner) || !r.observation?.trim() || !r.system?.trim() || !r.workstream?.trim() || !['Deployment duty', 'Program support', 'Operations', 'Completed rollout', 'Candidate experience'].includes(r.context) || r.publicationMonth && !dateOK)\n        return {\n            ...r, rank: 0, review: 'Hold', why: 'Invalid or unverified source details', action: 'Check source and date.', recheckBy: 'Review now'\n        };\n    if (reviewDay >= checked + 30)\n        return reason(1, 'Refresh', 'Review expired', 'Recheck the original source before using this.');\n    if (r.context === 'Deployment duty') {\n        if (!official || !dateOK)\n            return reason(2, 'Monitor', 'Needs dated first-party evidence', 'Verify a dated employer or company announcement.');\n        if (reviewDay >= fresh)\n            return reason(1, 'Refresh', 'Deployment evidence is old', 'Look for a more recent deployment milestone.');\n        return { ...reason(5, 'Research first', 'Recent role assigns rollout work', 'Confirm the next rollout wave, testing owner and validation bottleneck. No buying intent assumed.'), recheckBy: iso(expiry) };\n    }\n    if (r.context === 'Program support')\n        return reason(3, 'Monitor', 'Program support alone gives no delivery date', 'Find a dated deployment or testing responsibility.');\n    if (r.context === 'Operations')\n        return reason(2, 'Monitor', 'Operations and maintenance role', 'Look for a dated plant cutover or a specific rollout assignment.');\n    if (r.context === 'Candidate experience')\n        return reason(1, 'Background', 'Experience requirement only', 'Find a current company-owned migration milestone.');\n    return reason(1, 'Background', 'Completed work', 'Check for a new phase before using this.');\n}\n// The inbox contains public job metadata. A title match never grants eligibility.\nconst inbox = $('Read Clay job inbox').all().map(x => x.json).filter(x => x.id);\nconst employers = { 'oakline.example.com': 'Oakline Motor Company', 'westlake.example.com': 'Westlake Corporation', 'ridge.example.com': 'Ridge Corporation' };\nconst hosts = Object.fromEntries(Object.keys(accounts).map(d => [d, ['jobs.' + d]]));\nconst urlKey = u => String(u || '').trim().split(/[?#]/)[0].replace(/\\/+$/, '');\nconst jobId = u => urlKey(u).match(/^https:\\/\\/board\\.example\\.com\\/jobs\\/view\\/(?:[a-z0-9-]+-)?([0-9]{7,14})$/i)?.[1];\nconst known = new Set(sources.map(s => s.domain + '|' + urlKey(s.source)));\nconst knownJobs = new Set(sources.map(s => jobId(s.source)).filter(Boolean));\nconst audit = {};\nfor (const domain of Object.keys(accounts))\n    audit[domain] = {\n        found: 0, accepted: 0, linked: 0, pending: 0, blocked: 0, repeated: 0, refresh: 0\n    };\nconst flagged = [];\nconst ids = new Map();\nfor (const r of inbox) {\n    const id = jobId(r.jobUrl);\n    if (!id)\n        continue;\n    const sig = JSON.stringify([r.domain, r.company, r.role, r.postedOn, r.decision, r.source, r.system, r.context, r.workstream, r.observation, r.reviewedOn]);\n    ids.set(id, ids.has(id) && ids.get(id) !== sig ? null : sig);\n}\nconst seen = new Set();\nfor (const r of inbox) {\n    const id = jobId(r.jobUrl), d = r.domain;\n    if (!Object.hasOwn(accounts, d)) {\n        flagged.push({ row: r.id, why: 'Unrecognized account' });\n        continue;\n    }\n    const tally = audit[d];\n    const block = why => {\n        tally.blocked++;\n        flagged.push({ row: r.id, why });\n    };\n    if (!id || ids.get(id) === null || r.company !== employers[d] || !r.role?.trim() || !validDate(r.postedOn) || r.postedOn > today) {\n        block('Check employer, job ID, conflicts and posting date');\n        continue;\n    }\n    if (seen.has(id)) {\n        tally.repeated++;\n        continue;\n    }\n    seen.add(id);\n    tally.found++;\n    const canonical = urlKey(r.source);\n    const key = d + '|' + canonical;\n    if (knownJobs.has(id) || known.has(key)) {\n        tally.linked++;\n        continue;\n    }\n    if (reviewDay - day(r.postedOn) >= 90) {\n        tally.refresh++;\n        continue;\n    }\n    if (!r.decision || r.decision === 'Pending') {\n        tally.pending++;\n        continue;\n    }\n    if (r.decision !== 'Reviewed' || !validDate(r.reviewedOn) || r.reviewedOn < r.postedOn || r.reviewedOn > today) {\n        block('Review state or date needs verification');\n        continue;\n    }\n    if (reviewDay - day(r.reviewedOn) >= 30) {\n        tally.refresh++;\n        continue;\n    }\n    const site = canonical.match(/^https:\\/\\/([a-z0-9.-]+)\\/[^\\\\\\s]+$/i)?.[1]?.toLowerCase();\n    if (!hosts[d].includes(site) || !r.system?.trim() || !r.observation?.trim() || !r.workstream?.trim()) {\n        block('Require employer URL and reviewed evidence');\n        continue;\n    }\n    const candidate = {\n        ...r, id: 1000000 + r.id, source: canonical, publicationMonth: r.postedOn.slice(0, 7)\n    };\n    const check = assess(candidate);\n    if (check.review === 'Hold') {\n        block('Review the source classification');\n        continue;\n    }\n    if (check.review === 'Refresh') {\n        tally.refresh++;\n        continue;\n    }\n    sources.push(candidate);\n    known.add(key);\n    tally.accepted++;\n}\nconst output = [];\nfor (const [domain, company] of Object.entries(accounts)) {\n    const records = sources.filter(x => x.domain === domain).map(assess).sort((a, b) => b.rank - a.rank || String(b.reviewedOn).localeCompare(String(a.reviewedOn)) || String(b.publicationMonth || '').localeCompare(String(a.publicationMonth || '')) || a.id - b.id);\n    const distinct = [...new Map(records.slice().reverse().map(r => [String(r.source).split(/[?#]/)[0].replace(/\\/$/, ''), r])).values()].sort((a, b) => records.indexOf(a) - records.indexOf(b));\n    const best = distinct[0];\n    // A previously reviewed project can expire before newly added evidence.\n    const deadlines = distinct.filter(x => x.rank > 0 && x.review !== 'Refresh').map(x => x.recheckBy).sort();\n    const matches = crm.results.filter(c => [c.properties.domain, c.properties.website, ...String(c.properties.hs_additional_domains || '').split(';')].some(v => host(v) === domain));\n    const exact = matches.length === 1 && host(matches[0].properties.domain) === domain;\n    const contact = exact ? matches[0] : null;\n    const hubspot = exact ? contact.properties.name + ' · ' + contact.id : matches.length ? 'Check CRM match' : 'No CRM match';\n    const held = matches.length && !exact;\n    const row = {\n        company, review: held ? 'Hold' : best?.review || 'Hold', nextStep: held ? 'Resolve the CRM match first.' : best?.action || 'Add a reviewed source.', reason: held ? 'Ambiguous company' : best?.why || 'No reviewed source', evidence: best?.observation || 'None', source: best?.rank ? best.source : 'Unverified', domain, hubspot, erpContext: best?.rank ? best.system : 'Unknown', otherSources: distinct.slice(1).map(r => r.workstream + ' — ' + r.why).join(' | ') || 'None', recheckBy: deadlines[0] || best?.recheckBy || 'Review now'\n    };\n    const old = existing.filter(r => r.domain === domain);\n    if (old.length > 1)\n        throw Error('Duplicate output rows for ' + domain);\n    const changed = !old.length || Object.keys(row).some(k => row[k] !== old[0][k]);\n    output.push({ json: {\n            ...row, changed, discovery: audit[domain], inboxIssues: flagged, sourceCount: distinct.length, ignoredDuplicates: records.length - distinct.length, crmWrites: 0, asOf: today\n        } });\n}\nif (sources.some(r => !Object.hasOwn(accounts, r.domain)))\n    throw Error('Unknown account. Review the approved domains first.');\nreturn output;\n"
+      },
+      "id": "aec9fc6f-7c51-57bd-abb3-ee74d9be67d3"
+    },
+    {
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "name": "New or changed",
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.changed }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": "",
+              "id": "d59496b3-3818-5851-bd6f-59921007f037"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "332631e4-b118-5388-8fb4-bb57cf469f25"
+    },
+    {
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "name": "Save review by domain",
+      "position": [
+        1770,
+        -120
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ACCOUNT_REVIEW"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "domain",
+              "condition": "eq",
+              "keyValue": "={{ $json.domain }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "company": "={{ $json.company }}",
+            "review": "={{ $json.review }}",
+            "nextStep": "={{ $json.nextStep }}",
+            "reason": "={{ $json.reason }}",
+            "evidence": "={{ $json.evidence }}",
+            "source": "={{ $json.source }}",
+            "domain": "={{ $json.domain }}",
+            "hubspot": "={{ $json.hubspot }}",
+            "erpContext": "={{ $json.erpContext }}",
+            "otherSources": "={{ $json.otherSources }}",
+            "recheckBy": "={{ $json.recheckBy }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "company",
+              "displayName": "company",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review",
+              "displayName": "review",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nextStep",
+              "displayName": "nextStep",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "evidence",
+              "displayName": "evidence",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "domain",
+              "displayName": "domain",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hubspot",
+              "displayName": "hubspot",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "erpContext",
+              "displayName": "erpContext",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "otherSources",
+              "displayName": "otherSources",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recheckBy",
+              "displayName": "recheckBy",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d14c0f2d-5a2e-52ff-974b-1e83e6b24fbf"
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "name": "Unchanged accounts",
+      "position": [
+        1770,
+        120
+      ],
+      "parameters": {
+        "jsCode": "return $input.all();\n"
+      },
+      "id": "1d88e45a-22c0-5499-921e-4291f706eef4"
+    },
+    {
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "name": "Read Clay job inbox",
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "JOB_INBOX"
+        },
+        "returnAll": true
+      },
+      "alwaysOutputData": true,
+      "id": "bc69a54d-6b07-5c6b-82d1-d7804b140ce8",
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Review manually": {
+      "main": [
+        [
+          {
+            "node": "Verify test portal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify test portal": {
+      "main": [
+        [
+          {
+            "node": "Read HubSpot companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read HubSpot companies": {
+      "main": [
+        [
+          {
+            "node": "Read evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read prior decisions": {
+      "main": [
+        [
+          {
+            "node": "Assess ERP evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assess ERP evidence": {
+      "main": [
+        [
+          {
+            "node": "New or changed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New or changed": {
+      "main": [
+        [
+          {
+            "node": "Save review by domain",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unchanged accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read evidence": {
+      "main": [
+        [
+          {
+            "node": "Read Clay job inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Clay job inbox": {
+      "main": [
+        [
+          {
+            "node": "Read prior decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Detroit",
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "rows": [
+    [
+      "E01",
+      " Avery ",
+      "QUINN",
+      "Avery.Quinn@LindenMill.example.com ",
+      " Linden Mill Paper ",
+      "Finance   Systems Manager",
+      "Attended"
+    ],
+    [
+      "E02",
+      "Robin",
+      "Lake",
+      "ROBIN.LAKE@northwind.example.com",
+      "Northwind Foods",
+      "ERP Director",
+      "Attended"
+    ],
+    [
+      "E03",
+      "Taylor",
+      "Reed",
+      "taylor.reed@cedarvale.example.com",
+      "Cedar Vale Logistics",
+      "Operations Manager",
+      "Attended"
+    ],
+    [
+      "E04",
+      "Casey",
+      "Hill",
+      "casey.hill@halcyon.example.com",
+      "Halcyon Components",
+      "Finance Director",
+      "Attended"
+    ],
+    [
+      "E05",
+      "Ellis",
+      "Stone",
+      "ellis.stone.blueoak@example.com",
+      "Blue Oak Consulting",
+      "Partner Director",
+      "Attended"
+    ],
+    [
+      "E06",
+      "Avery",
+      "Quinn",
+      "avery.quinn@lindenmill.example.com",
+      "Linden Mill Paper",
+      "Finance Systems Manager",
+      "Attended"
+    ],
+    [
+      "E07",
+      "Robin",
+      "Lake",
+      "robin.lake@northwind.example.com",
+      "Northwind Foods",
+      "ERP Director",
+      "Attended"
+    ],
+    [
+      "E08",
+      "Jesse",
+      "Rowe",
+      "jesse.rowe@unverified.example.com",
+      "Granite Textiles",
+      "Controller",
+      "Attended"
+    ],
+    [
+      "E09",
+      "Drew",
+      "Vale",
+      "drew.vale@northwind.example.com",
+      "Cedar Vale Logistics",
+      "CFO",
+      "Attended"
+    ],
+    [
+      "E10",
+      "Sam",
+      "Field",
+      "sam.field.example.com",
+      "Northwind Foods",
+      "ERP Analyst",
+      "Attended"
+    ],
+    [
+      "E11",
+      "Morgan",
+      "Lake",
+      "morgan.lake@halcyon.example.com",
+      "Halcyon Components",
+      "Analyst",
+      "Registered"
+    ]
+  ],
+  "contacts": [
+    {
+      "id": "223",
+      "properties": {
+        "firstname": "Ellis",
+        "lastname": "Stone",
+        "email": "ellis.stone.blueoak@example.com",
+        "associatedcompanyid": "105"
+      }
+    },
+    {
+      "id": "222",
+      "properties": {
+        "firstname": "Casey",
+        "lastname": "Hill",
+        "email": "casey.hill@halcyon.example.com",
+        "associatedcompanyid": "103"
+      }
+    },
+    {
+      "id": "221",
+      "properties": {
+        "firstname": "Taylor",
+        "lastname": "Reed",
+        "email": "taylor.reed@cedarvale.example.com",
+        "associatedcompanyid": "102"
+      }
+    },
+    {
+      "id": "220",
+      "properties": {
+        "firstname": "Robin",
+        "lastname": "Lake",
+        "email": "robin.lake@northwind.example.com",
+        "associatedcompanyid": "101"
+      }
+    }
+  ],
+  "companies": [
+    {
+      "id": "105",
+      "properties": {
+        "name": "[TEST] Blue Oak Consulting",
+        "hs_num_open_deals": "2",
+        "type": "PARTNER",
+        "lifecyclestage": "opportunity"
+      }
+    },
+    {
+      "id": "104",
+      "properties": {
+        "name": "[TEST] Linden Mill Paper",
+        "verified_routing_domain": "lindenmill.example.com",
+        "hs_num_open_deals": "1",
+        "type": "PROSPECT",
+        "lifecyclestage": "opportunity"
+      }
+    },
+    {
+      "id": "103",
+      "properties": {
+        "name": "[TEST] Halcyon Components",
+        "verified_routing_domain": "halcyon.example.com",
+        "hs_num_open_deals": "1",
+        "lifecyclestage": "customer"
+      }
+    },
+    {
+      "id": "102",
+      "properties": {
+        "name": "[TEST] Cedar Vale Logistics",
+        "verified_routing_domain": "cedarvale.example.com",
+        "hs_num_open_deals": "2",
+        "type": "PROSPECT",
+        "lifecyclestage": "opportunity"
+      }
+    },
+    {
+      "id": "101",
+      "properties": {
+        "name": "[TEST] Northwind Foods",
+        "verified_routing_domain": "northwind.example.com",
+        "hs_num_open_deals": "1",
+        "type": "PROSPECT",
+        "lifecyclestage": "opportunity"
+      }
+    }
+  ],
+  "members": []
+}

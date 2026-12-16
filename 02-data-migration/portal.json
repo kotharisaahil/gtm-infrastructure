@@ -1,0 +1,48 @@
+{
+  "stages": {
+    "Discovery": "901",
+    "Qualified": "902",
+    "Solution validation": "903",
+    "POC": "904",
+    "Commercial negotiation": "905",
+    "Closed won": "906",
+    "Closed lost": "907"
+  },
+  "pipeline": "900",
+  "owner": "41",
+  "erp": [
+    "sap",
+    "oracle",
+    "netsuite",
+    "workday",
+    "microsoft_dynamics",
+    "other",
+    "unknown"
+  ],
+  "types": [
+    "migration",
+    "integration",
+    "data_harmonization",
+    "testing",
+    "code_remediation",
+    "other"
+  ],
+  "sources": [
+    "inbound",
+    "outbound",
+    "partner",
+    "event",
+    "customer_expansion",
+    "other"
+  ],
+  "approved_email_map": {
+    "maya.vale@northwind-foods.test": "maya.vale.northwind@example.com",
+    "leon.park@northwind-foods.test": "leon.park.northwind@example.com",
+    "nora.ellis@cedarvale.test": "nora.ellis.cedarvale@example.com",
+    "eli.tan@cedarvale.test": "eli.tan.cedarvale@example.com",
+    "ava.moss@halcyon-parts.test": "ava.moss.halcyon@example.com",
+    "jules.reed@halcyon-parts.test": "jules.reed.halcyon@example.com",
+    "iris.chen@lindenmill.test": "iris.chen.lindenmill@example.com",
+    "otis.west@lindenmill.test": "otis.west.lindenmill@example.com"
+  }
+}

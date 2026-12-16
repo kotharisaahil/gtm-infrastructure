@@ -1,0 +1,414 @@
+[
+  {
+    "id": "A1",
+    "object": "companies",
+    "properties": {
+      "name": "[TEST] Northwind Foods",
+      "domain": "northwind-foods.test",
+      "primary_erp": "sap",
+      "type": "PROSPECT",
+      "hubspot_owner_id": "41"
+    },
+    "links": []
+  },
+  {
+    "id": "A2",
+    "object": "companies",
+    "properties": {
+      "name": "[TEST] Cedar Vale Logistics",
+      "domain": "cedarvale.test",
+      "primary_erp": "microsoft_dynamics",
+      "type": "PROSPECT",
+      "hubspot_owner_id": "41"
+    },
+    "links": []
+  },
+  {
+    "id": "A3",
+    "object": "companies",
+    "properties": {
+      "name": "[TEST] Halcyon Components",
+      "domain": "halcyon-parts.test",
+      "primary_erp": "oracle",
+      "hubspot_owner_id": "41"
+    },
+    "links": []
+  },
+  {
+    "id": "A4",
+    "object": "companies",
+    "properties": {
+      "name": "[TEST] Linden Mill Paper",
+      "domain": "lindenmill.test",
+      "primary_erp": "netsuite",
+      "type": "PROSPECT",
+      "hubspot_owner_id": "41"
+    },
+    "links": []
+  },
+  {
+    "id": "A5",
+    "object": "companies",
+    "properties": {
+      "name": "[TEST] Blue Oak Consulting",
+      "domain": "blueoak-si.test",
+      "primary_erp": "workday",
+      "type": "PARTNER",
+      "hubspot_owner_id": "41"
+    },
+    "links": []
+  },
+  {
+    "id": "C1",
+    "object": "contacts",
+    "properties": {
+      "email": "maya.vale.northwind@example.com",
+      "firstname": "Maya",
+      "lastname": "Vale",
+      "jobtitle": "Controller",
+      "hubspot_owner_id": "41"
+    },
+    "links": [
+      [
+        "A1",
+        "Primary"
+      ]
+    ]
+  },
+  {
+    "id": "C2",
+    "object": "contacts",
+    "properties": {
+      "email": "leon.park.northwind@example.com",
+      "firstname": "Leon",
+      "lastname": "Park",
+      "jobtitle": "ERP Architect",
+      "hubspot_owner_id": "41"
+    },
+    "links": [
+      [
+        "A1",
+        "Primary"
+      ]
+    ]
+  },
+  {
+    "id": "C3",
+    "object": "contacts",
+    "properties": {
+      "email": "nora.ellis.cedarvale@example.com",
+      "firstname": "Nora",
+      "lastname": "Ellis",
+      "jobtitle": "VP Operations",
+      "hubspot_owner_id": "41"
+    },
+    "links": [
+      [
+        "A2",
+        "Primary"
+      ]
+    ]
+  },
+  {
+    "id": "C4",
+    "object": "contacts",
+    "properties": {
+      "email": "eli.tan.cedarvale@example.com",
+      "firstname": "Eli",
+      "lastname": "Tan",
+      "jobtitle": "CIO",
+      "hubspot_owner_id": "41"
+    },
+    "links": [
+      [
+        "A2",
+        "Primary"
+      ]
+    ]
+  },
+  {
+    "id": "C5",
+    "object": "contacts",
+    "properties": {
+      "email": "ava.moss.halcyon@example.com",
+      "firstname": "Ava",
+      "lastname": "Moss",
+      "jobtitle": "CFO",
+      "hubspot_owner_id": "41"
+    },
+    "links": [
+      [
+        "A3",
+        "Primary"
+      ]
+    ]
+  },
+  {
+    "id": "C6",
+    "object": "contacts",
+    "properties": {
+      "email": "jules.reed.halcyon@example.com",
+      "firstname": "Jules",
+      "lastname": "Reed",
+      "jobtitle": "IT Director",
+      "hubspot_owner_id": "41"
+    },
+    "links": [
+      [
+        "A3",
+        "Primary"
+      ]
+    ]
+  },
+  {
+    "id": "C7",
+    "object": "contacts",
+    "properties": {
+      "email": "iris.chen.lindenmill@example.com",
+      "firstname": "Iris",
+      "lastname": "Chen",
+      "jobtitle": "Finance Director",
+      "hubspot_owner_id": "41"
+    },
+    "links": [
+      [
+        "A4",
+        "Primary"
+      ]
+    ]
+  },
+  {
+    "id": "C8",
+    "object": "contacts",
+    "properties": {
+      "email": "otis.west.lindenmill@example.com",
+      "firstname": "Otis",
+      "lastname": "West",
+      "jobtitle": "Head of Procurement",
+      "hubspot_owner_id": "41"
+    },
+    "links": [
+      [
+        "A4",
+        "Primary"
+      ]
+    ]
+  },
+  {
+    "id": "D1",
+    "object": "deals",
+    "properties": {
+      "dealname": "[TEST] Cedar Vale Logistics – Warehouse migration",
+      "pipeline": "900",
+      "dealstage": "901",
+      "description": "Map legacy warehouse tables.",
+      "erp_in_scope": "microsoft_dynamics",
+      "erp_project_type": "migration",
+      "erp_opportunity_source": "inbound",
+      "hs_next_step": "Schedule a scoping call.",
+      "hubspot_owner_id": "41"
+    },
+    "links": [
+      [
+        "A2",
+        "Primary"
+      ],
+      [
+        "C3",
+        "Champion"
+      ]
+    ]
+  },
+  {
+    "id": "D2",
+    "object": "deals",
+    "properties": {
+      "dealname": "[TEST] Halcyon Components – Supplier master",
+      "pipeline": "900",
+      "dealstage": "902",
+      "description": "Supplier IDs conflict across sites.",
+      "erp_in_scope": "oracle",
+      "erp_project_type": "data_harmonization",
+      "erp_opportunity_source": "event",
+      "amount": "35000",
+      "closedate": "2027-03-31T17:00:00Z",
+      "hs_next_step": "Review the duplicate vendor extract.",
+      "hubspot_owner_id": "41"
+    },
+    "links": [
+      [
+        "A3",
+        "Primary"
+      ],
+      [
+        "C6",
+        "Champion"
+      ],
+      [
+        "C5",
+        "Economic buyer"
+      ]
+    ]
+  },
+  {
+    "id": "D3",
+    "object": "deals",
+    "properties": {
+      "dealname": "[TEST] Linden Mill Paper – Order interface",
+      "pipeline": "900",
+      "dealstage": "903",
+      "description": "Orders require manual re-entry.",
+      "erp_in_scope": "netsuite",
+      "erp_project_type": "integration",
+      "erp_opportunity_source": "outbound",
+      "amount": "48000",
+      "closedate": "2027-03-12T17:00:00Z",
+      "hs_next_step": "Validate order mappings with finance.",
+      "hubspot_owner_id": "41"
+    },
+    "links": [
+      [
+        "A4",
+        "Primary"
+      ],
+      [
+        "C7",
+        "Technical evaluator"
+      ],
+      [
+        "C8",
+        "Economic buyer"
+      ]
+    ]
+  },
+  {
+    "id": "D4",
+    "object": "deals",
+    "properties": {
+      "dealname": "[TEST] Northwind Foods – Invoice reconciliation",
+      "pipeline": "900",
+      "dealstage": "904",
+      "description": "A subsidiary reconciles invoices by hand.",
+      "erp_in_scope": "netsuite",
+      "erp_project_type": "integration",
+      "erp_opportunity_source": "partner",
+      "amount": "75000",
+      "closedate": "2027-02-26T17:00:00Z",
+      "hs_next_step": "Review exceptions with the controller.",
+      "erp_poc_success_criteria": "Match at least 99 of 100 invoice totals. Controller reviews every exception.",
+      "erp_poc_target_date": "2027-01-15",
+      "erp_technical_owner": "41",
+      "hubspot_owner_id": "41"
+    },
+    "links": [
+      [
+        "A1",
+        "Primary"
+      ],
+      [
+        "C1",
+        "Champion"
+      ],
+      [
+        "C2",
+        "Technical evaluator"
+      ],
+      [
+        "A5",
+        "Implementation partner"
+      ]
+    ]
+  },
+  {
+    "id": "D5",
+    "object": "deals",
+    "properties": {
+      "dealname": "[TEST] Cedar Vale Logistics – Freight audit",
+      "pipeline": "900",
+      "dealstage": "905",
+      "description": "Carrier invoices fail rate checks.",
+      "erp_in_scope": "microsoft_dynamics",
+      "erp_project_type": "testing",
+      "erp_opportunity_source": "partner",
+      "amount": "120000",
+      "closedate": "2027-01-29T17:00:00Z",
+      "hs_next_step": "Confirm pricing with the CIO.",
+      "hubspot_owner_id": "41"
+    },
+    "links": [
+      [
+        "A2",
+        "Primary"
+      ],
+      [
+        "C3",
+        "Champion"
+      ],
+      [
+        "C4",
+        "Economic buyer"
+      ],
+      [
+        "A5",
+        "Implementation partner"
+      ]
+    ]
+  },
+  {
+    "id": "D6",
+    "object": "deals",
+    "properties": {
+      "dealname": "[TEST] Halcyon Components – Plant migration",
+      "pipeline": "900",
+      "dealstage": "906",
+      "description": "Plant migration agreement signed.",
+      "erp_in_scope": "oracle",
+      "erp_project_type": "migration",
+      "erp_opportunity_source": "outbound",
+      "amount": "90000",
+      "closedate": "2026-12-10T17:00:00Z",
+      "hubspot_owner_id": "41"
+    },
+    "links": [
+      [
+        "A3",
+        "Primary"
+      ],
+      [
+        "C5",
+        "Economic buyer"
+      ],
+      [
+        "C6",
+        "Technical evaluator"
+      ]
+    ]
+  },
+  {
+    "id": "D7",
+    "object": "deals",
+    "properties": {
+      "dealname": "[TEST] Linden Mill Paper – Legacy reports",
+      "pipeline": "900",
+      "dealstage": "907",
+      "description": "Retire legacy reporting scripts.",
+      "erp_in_scope": "netsuite",
+      "erp_project_type": "code_remediation",
+      "erp_opportunity_source": "event",
+      "amount": "22000",
+      "closedate": "2026-12-09T17:00:00Z",
+      "closed_lost_reason": "Budget redirected to warehouse upgrades.",
+      "hubspot_owner_id": "41"
+    },
+    "links": [
+      [
+        "A4",
+        "Primary"
+      ],
+      [
+        "C8",
+        "Economic buyer"
+      ]
+    ]
+  }
+]

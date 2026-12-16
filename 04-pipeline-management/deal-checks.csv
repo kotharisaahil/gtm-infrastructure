@@ -1,0 +1,8 @@
+"Deal ID","Name","Stage ID","Closed","Amount (USD)","Close date (UTC)","Written next step","Tasks before","Next activity before","Tasks after","Task ID","Task due (UTC)","Next activity after (UTC)","Task status","Check passed","Sales fields unchanged"
+"307","[TEST] Linden Mill Paper – Legacy reports","907","true","22000","2026-12-09T17:00:00Z","","0","","0","","","","","true","true"
+"306","[TEST] Halcyon Components – Plant migration","906","true","90000","2026-12-10T17:00:00Z","","0","","0","","","","","true","true"
+"305","[TEST] Cedar Vale Logistics – Freight audit","905","false","120000","2027-01-29T17:00:00Z","Confirm pricing with the CIO.","0","","1","437","2026-12-16T15:00:00Z","2026-12-16T15:00:00Z","NOT_STARTED","true","true"
+"304","[TEST] Northwind Foods – Invoice reconciliation","904","false","75000","2027-02-26T17:00:00Z","Review exceptions with the controller.","0","","1","438","2026-12-16T15:00:00Z","2026-12-16T15:00:00Z","NOT_STARTED","true","true"
+"303","[TEST] Linden Mill Paper – Order interface","903","false","48000","2027-03-12T17:00:00Z","Validate order mappings with finance.","0","","1","439","2026-12-16T15:00:00Z","2026-12-16T15:00:00Z","NOT_STARTED","true","true"
+"302","[TEST] Halcyon Components – Supplier master","902","false","35000","2027-03-31T17:00:00Z","Review the duplicate vendor extract.","0","","1","440","2026-12-16T15:00:00Z","2026-12-16T15:00:00Z","NOT_STARTED","true","true"
+"301","[TEST] Cedar Vale Logistics – Warehouse migration","901","false","","","Schedule a scoping call.","0","","1","441","2026-12-16T15:00:00Z","2026-12-16T15:00:00Z","NOT_STARTED","true","true"
