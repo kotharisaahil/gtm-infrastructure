@@ -1,40 +1,42 @@
-# Proof of concept and technical handoff
+# Technical handoff
 
-Northwind’s $75,000 opportunity has two owners by role. Sales coordinates the controller review. The technical lead tests whether the NetSuite integration matches **at least 99 of 100 invoice totals by January 15, 2027**. Every exception goes to the controller. The kickoff was requested. The result remains open.
+When a buyer agrees to a proof of concept (POC), two people are responsible for the deal: the rep, who manages the relationship with the buyer, and the engineer, who runs the test. For Northwind’s $75,000 NetSuite integration, the engineer is testing whether **at least 99 of 100 invoice totals match by January 15, 2027**, and the controller will review every mismatch. The kickoff has been requested and the result is still pending.
 
-## Configure two deal workflows
+## Two workflows
 
-Limit both to the Enterprise Sales POC stage, with automatic re-enrollment off. Use internal tasks associated with the deal and due the next business day at 10 a.m. Eastern. Keep the completion deadline separate.
+Both workflows run on deals in the POC stage of the Enterprise Sales pipeline, and each deal goes through them once. Their tasks are linked to the deal and due at 10 a.m. Eastern on the next business day. The POC deadline itself is kept in a separate field.
 
 ```mermaid
 flowchart TD
-  A{"Blank status, both owners, criteria and valid target?"} -->|Yes| B["Create technical checklist"]
-  A -->|Missing input| C["Owner review"]
-  B --> D["Set Kickoff requested"]
-  D --> E["Technical owner records result"]
-  E --> F{"Decision and notes present?"}
-  F -->|Missing notes| C
-  F -->|Yes| G["Deal owner receives debrief"]
-  G --> H["Sales decides how to proceed"]
+  A{"Status blank, both owners set, criteria and a future target date?"} -->|Yes| B["Create the engineer's kickoff task"]
+  A -->|Something missing| C["Owner reviews the deal"]
+  B --> D["Set status to Kickoff requested"]
+  D --> E["Engineer records the result"]
+  E --> F{"Result and notes recorded?"}
+  F -->|Notes missing| C
+  F -->|Yes| G["Rep gets a debrief task"]
+  G --> H["Rep decides the next step with the buyer"]
 ```
 
-1. **Technical kickoff** requires a blank status, both owners, criteria and a target today or later. Create a task for the technical owner with the agreed test, data requirements, deadline and exception handling. Set Kickoff requested only after creating the task. Keep existing sales work.
-2. **Sales debrief** requires Passed, Failed or Inconclusive, decision notes and a deal owner. Include the measured result and proposed next action. Never change stage or forecast automatically.
+1. **Kickoff.** Starts when the POC status is blank and the deal has a deal owner, a technical owner, success criteria and a target date that hasn’t passed. It creates a task for the technical owner describing the test, the data needed, the deadline and how mismatches are handled. Only after the task exists does it set the status to Kickoff requested. Existing sales tasks are left as they are.
+2. **Debrief.** Starts when the status is Passed, Failed or Inconclusive, the decision notes are filled in and the deal has an owner. It gives the deal owner a task with the measured result and the proposed next step. It never changes the deal stage or the forecast.
 
-## Review queues
+## Saved lists
 
-| Segment | Condition |
+| List | Deals it shows |
 |---|---|
-| Ready for kickoff | All kickoff conditions met |
-| Needs attention | Blocked, missing either owner, criteria or target, or decided without notes |
-| Due soon | Unresolved and due today or in the next seven days |
-| Overdue | Unresolved and due before today |
-| Sales debrief | Decision, notes and commercial owner present |
+| Ready for kickoff | Everything the kickoff workflow needs is in place |
+| Needs attention | Blocked, missing an owner, criteria or target date, or a result recorded without notes |
+| Due soon | Unresolved and due today or within the next seven days |
+| Overdue | Unresolved and past the target date |
+| Sales debrief | A result, notes and a deal owner are all recorded |
 
-Unresolved covers blank status, Kickoff requested, In progress and Blocked. These queues can overlap. Check date boundaries in the destination time zone before deployment.
+Unresolved means the status is blank, Kickoff requested, In progress or Blocked. A deal can appear in more than one list. Check how dates are handled in your account’s time zone before relying on the Due soon and Overdue lists.
 
-## Separate failure test
+## Failure test
 
-A deliberately incorrect invoice read $99.90 against $99.00. Nine of ten matched against a ten-of-ten requirement. A Failed decision without notes stayed in review. Adding the discrepancy and a mapping retest plan created one sales task. Editing the notes again created no duplicate. The test deal was removed afterward.
+On a separate test deal, one invoice total was changed from $99.00 to $99.90, so nine of ten totals matched where the buyer required all ten. Marking the test Failed without notes kept the deal in Needs attention. Adding the discrepancy and a plan to retest the mapping created one task for the rep. Editing the notes again didn’t create a second task. The test deal was deleted afterward.
 
-One sandbox user held both roles. If a task exists but its status update fails, inspect the action log and repair the status without creating a second task. A retest on the same deal requires human review because enrollment is one-time.
+## Limits
+
+One sandbox user held both roles. If the kickoff task is created but the status update fails, check the workflow’s action log and correct the status by hand without creating a second task. Because each deal goes through the workflows once, a retest on the same deal needs someone to restart it.

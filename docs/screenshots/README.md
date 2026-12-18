@@ -1,45 +1,19 @@
-# HubSpot and n8n screenshots
+# Screenshots
 
-[Back to the system overview](../../README.md)
+[Back to the main README](../../README.md)
 
-These screenshots show the developer account and two saved n8n executions using fictional CRM data. The views are cropped to exclude account details.
+These screenshots come from the HubSpot developer account, two saved n8n runs and the Clay workspace. They are cropped to leave out account details.
 
-## HubSpot lead routing
-
-HubSpot checks the primary company’s relationship with the sales team before counting open deals. A customer with an active opportunity goes to the customer team. For a prospect with two open deals, the rep first identifies the relevant project.
-
-![HubSpot checks partner, existing customer, multiple open deals, one open deal and standard follow-up in order, then assigns a task](hubspot-lead-routing.jpg)
-
-[Review the routing rules and tested branches](../../03-lead-routing/)
-
-## n8n event import and replay
-
-The green connections and checkmarks show which steps ran. Both screenshots show the same part of the original December 15 workflow. The later Sheets recovery logic has separate [offline tests](../../07-event-automation/recovery.test.cjs).
-
-### First run
-
-One attendee was new. The upper path created the lead, collected the contact IDs and added attendance. The [receipt](../../07-event-automation/receipt.json) confirms six attendees across 12 input rows.
-
-![The first run takes the true branch at Apply changes and runs Create lead and Add attendance](n8n-event-import.jpg)
-
-### Same batch, second run
-
-The planner found no changes to apply. The lower path finished at **Inspect preview or replay**. Both write steps stayed inactive.
-
-![The replay takes the false branch at Apply changes and skips the two HubSpot writes](n8n-event-replay.jpg)
-
-## HubSpot technical handoff
-
-The [kickoff workflow](../../05-technical-handoff/) creates a task for the technical owner before setting the deal status to **Kickoff requested**. Northwind’s task specifies a January 15 target, a minimum of 99 matching invoice totals out of 100 and controller review of every exception. The result is still pending.
-
-| Workflow actions | Task notes on the Northwind deal |
-|---|---|
-| ![HubSpot creates a kickoff task for the technical owner and then updates POC status](hubspot-technical-kickoff.jpg) | ![The task specifies the deadline, invoice match threshold, exception review and decision notes](hubspot-kickoff-brief.jpg) |
-
-## HubSpot bookings and forecast
-
-December bookings are separate from open opportunities. On the right, the darker bars show full pipeline and the lighter bars show weighted pipeline. The three months add up to **$278,000 full and $168,950 weighted** under the sample stage probabilities.
-
-![HubSpot bookings and forecast dashboard with December 2026 bookings and the January, February and March 2027 pipeline](hubspot-forecast.jpg)
-
-[Review the deal amounts, stage weights and downside case](../../06-reporting/)
+| Screenshot | What it shows | Related folder |
+|---|---|---|
+| [hubspot-discovery.jpg](hubspot-discovery.jpg) | Cedar Vale’s warehouse migration in Discovery, with no amount or close date yet | [CRM setup](../../01-crm-architecture/) |
+| [hubspot-scope.jpg](hubspot-scope.jpg) | Northwind’s deal fields: NetSuite in scope, partner source and the POC details | [CRM setup](../../01-crm-architecture/) |
+| [n8n-event-import.jpg](n8n-event-import.jpg) | The first event import, which creates one lead and records six attendees | [Event import](../../07-event-automation/) |
+| [n8n-event-replay.jpg](n8n-event-replay.jpg) | The same file run again, skipping both HubSpot steps | [Event import](../../07-event-automation/) |
+| [clay-job-postings.png](clay-job-postings.png) | The seven SAP and ERP job postings Clay returned for Ford and Whirlpool | [Hiring signals](../../09-buying-signals/) |
+| [hubspot-lead-routing.jpg](hubspot-lead-routing.jpg) | The routing workflow’s five paths, each creating one task | [Lead routing](../../03-lead-routing/) |
+| [hubspot-next-step.jpg](hubspot-next-step.jpg) | The next step recorded on Cedar Vale’s warehouse migration | [Deal follow-up](../../04-pipeline-management/) |
+| [hubspot-technical-kickoff.jpg](hubspot-technical-kickoff.jpg) | The kickoff workflow creating the engineer’s task before updating the POC status | [Technical handoff](../../05-technical-handoff/) |
+| [hubspot-kickoff-brief.jpg](hubspot-kickoff-brief.jpg) | The notes on Northwind’s kickoff task: target date, success criteria and next steps | [Technical handoff](../../05-technical-handoff/) |
+| [hubspot-debrief.jpg](hubspot-debrief.jpg) | The debrief workflow assigning a task to the deal owner | [Technical handoff](../../05-technical-handoff/) |
+| [hubspot-forecast.jpg](hubspot-forecast.jpg) | December bookings and full and weighted pipeline for January to March 2027 | [Pipeline review](../../06-reporting/) |

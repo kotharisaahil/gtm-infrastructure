@@ -157,7 +157,7 @@ Each folder has the steps to recreate that part in a HubSpot sandbox, along with
 - [Lead routing](03-lead-routing)
 - [Deal follow-up](04-pipeline-management)
 - [Technical handoff](05-technical-handoff)
-- [Reporting](06-reporting)
+- [Pipeline review](06-reporting)
 - [Event import](07-event-automation)
 - [Company enrichment](08-enrichment)
 - [Hiring signals](09-buying-signals)
